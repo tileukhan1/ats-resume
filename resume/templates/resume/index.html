@@ -1,0 +1,380 @@
+{% extends "resume/base.html" %}
+{% block title %}Build Your ATS Resume{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+  <h1 class="fw-bold fs-3 mb-1">Build Your ATS-Optimized Resume</h1>
+  <p class="text-muted">Fill in your information — ATS rules are applied automatically for 95%+ score</p>
+</div>
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger rounded-3">
+  {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  {# ── 1. Personal Info ──────────────────────────────────────────────────── #}
+  <div class="card section-card mb-3">
+    <div class="card-header bg-white border-0 pt-3 pb-0 px-4">
+      <div class="d-flex align-items-center gap-2">
+        <span class="section-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-person-fill"></i></span>
+        <h5 class="mb-0 fw-semibold">Personal Information</h5>
+      </div>
+    </div>
+    <div class="card-body px-4 pb-4">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Full Name <span class="required-star">*</span></label>
+          {{ form.full_name.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.full_name.errors else ""), "placeholder": "Alex Johnson"}) }}
+          {% if form.full_name.errors %}<div class="invalid-feedback">{{ form.full_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Target Job Title <span class="required-star">*</span></label>
+          {{ form.target_job_title.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.target_job_title.errors else ""), "placeholder": "Junior Django Developer"}) }}
+          <div class="form-text">{{ form.target_job_title.help_text }}</div>
+          {% if form.target_job_title.errors %}<div class="invalid-feedback">{{ form.target_job_title.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email <span class="required-star">*</span></label>
+          {{ form.email.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.email.errors else ""), "placeholder": "alex@example.com"}) }}
+          {% if form.email.errors %}<div class="invalid-feedback">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Phone <span class="required-star">*</span></label>
+          {{ form.phone.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.phone.errors else ""), "placeholder": "+7 777 123 4567"}) }}
+          {% if form.phone.errors %}<div class="invalid-feedback">{{ form.phone.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Location <span class="required-star">*</span></label>
+          {{ form.location.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.location.errors else ""), "placeholder": "Almaty, Kazakhstan"}) }}
+          {% if form.location.errors %}<div class="invalid-feedback">{{ form.location.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">LinkedIn URL</label>
+          {{ form.linkedin_url.as_widget(attrs={"class": "form-control", "placeholder": "https://linkedin.com/in/..."}) }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">GitHub URL</label>
+          {{ form.github_url.as_widget(attrs={"class": "form-control", "placeholder": "https://github.com/..."}) }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Portfolio / Website</label>
+          {{ form.portfolio_url.as_widget(attrs={"class": "form-control", "placeholder": "https://yoursite.com"}) }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── 2. Work Experience ────────────────────────────────────────────────── #}
+  <div class="card section-card mb-3">
+    <div class="card-header bg-white border-0 pt-3 pb-0 px-4">
+      <div class="d-flex align-items-center gap-2">
+        <span class="section-icon bg-success bg-opacity-10 text-success"><i class="bi bi-briefcase-fill"></i></span>
+        <h5 class="mb-0 fw-semibold">Work Experience</h5>
+      </div>
+    </div>
+    <div class="card-body px-4 pb-4">
+
+      {# Job 1 #}
+      <div class="border rounded-3 p-3 mb-3 bg-light">
+        <div class="fw-semibold text-muted mb-3 small text-uppercase tracking-wide">
+          <i class="bi bi-1-circle-fill text-success me-1"></i> Most Recent Job <span class="required-star">*</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Job Title <span class="required-star">*</span></label>
+            {{ form.exp1_title.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.exp1_title.errors else ""), "placeholder": "Backend Developer"}) }}
+            {% if form.exp1_title.errors %}<div class="invalid-feedback">{{ form.exp1_title.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Company <span class="required-star">*</span></label>
+            {{ form.exp1_company.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.exp1_company.errors else ""), "placeholder": "Tech Company Ltd."}) }}
+            {% if form.exp1_company.errors %}<div class="invalid-feedback">{{ form.exp1_company.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Location</label>
+            {{ form.exp1_location.as_widget(attrs={"class": "form-control", "placeholder": "Almaty, KZ"}) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Start Date <span class="required-star">*</span></label>
+            {{ form.exp1_start.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.exp1_start.errors else ""), "placeholder": "Jan 2022"}) }}
+            {% if form.exp1_start.errors %}<div class="invalid-feedback">{{ form.exp1_start.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">End Date <span class="required-star">*</span></label>
+            {{ form.exp1_end.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.exp1_end.errors else ""), "placeholder": "Present"}) }}
+            {% if form.exp1_end.errors %}<div class="invalid-feedback">{{ form.exp1_end.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Responsibilities & Achievements <span class="required-star">*</span></label>
+            {{ form.exp1_bullets.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.exp1_bullets.errors else ""), "placeholder": "Built REST API with Django\nReduced page load time by 30%\nWorked in agile team of 5 developers"}) }}
+            <div class="form-text">{{ form.exp1_bullets.help_text }}</div>
+            {% if form.exp1_bullets.errors %}<div class="invalid-feedback">{{ form.exp1_bullets.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {# Job 2 — collapsible #}
+      <div id="exp2" class="border rounded-3 p-3 mb-3 {% if not form.exp2_title.value %}d-none{% endif %}">
+        <div class="fw-semibold text-muted mb-3 small text-uppercase">
+          <i class="bi bi-2-circle-fill text-primary me-1"></i> Previous Job
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Job Title</label>
+            {{ form.exp2_title.as_widget(attrs={"class": "form-control", "placeholder": "Junior Developer"}) }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Company</label>
+            {{ form.exp2_company.as_widget(attrs={"class": "form-control", "placeholder": "Another Company"}) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Location</label>
+            {{ form.exp2_location.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Start Date</label>
+            {{ form.exp2_start.as_widget(attrs={"class": "form-control", "placeholder": "Jun 2020"}) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">End Date</label>
+            {{ form.exp2_end.as_widget(attrs={"class": "form-control", "placeholder": "Dec 2021"}) }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Responsibilities & Achievements</label>
+            {{ form.exp2_bullets.as_widget(attrs={"class": "form-control", "placeholder": "One item per line"}) }}
+          </div>
+        </div>
+      </div>
+
+      {# Job 3 — collapsible #}
+      <div id="exp3" class="border rounded-3 p-3 mb-3 {% if not form.exp3_title.value %}d-none{% endif %}">
+        <div class="fw-semibold text-muted mb-3 small text-uppercase">
+          <i class="bi bi-3-circle-fill text-warning me-1"></i> Earlier Job
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Job Title</label>
+            {{ form.exp3_title.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Company</label>
+            {{ form.exp3_company.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Location</label>
+            {{ form.exp3_location.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Start Date</label>
+            {{ form.exp3_start.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">End Date</label>
+            {{ form.exp3_end.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Responsibilities & Achievements</label>
+            {{ form.exp3_bullets.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="addExp2" onclick="showSection('exp2','exp3','addExp2','addExp3')">
+          <i class="bi bi-plus"></i> Add previous job
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="addExp3" onclick="showSection('exp3',null,'addExp3',null)">
+          <i class="bi bi-plus"></i> Add earlier job
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {# ── 3. Education ──────────────────────────────────────────────────────── #}
+  <div class="card section-card mb-3">
+    <div class="card-header bg-white border-0 pt-3 pb-0 px-4">
+      <div class="d-flex align-items-center gap-2">
+        <span class="section-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-mortarboard-fill"></i></span>
+        <h5 class="mb-0 fw-semibold">Education</h5>
+      </div>
+    </div>
+    <div class="card-body px-4 pb-4">
+
+      <div class="border rounded-3 p-3 mb-3 bg-light">
+        <div class="fw-semibold text-muted mb-3 small text-uppercase"><i class="bi bi-1-circle-fill text-warning me-1"></i> Primary Education <span class="required-star">*</span></div>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">University / School <span class="required-star">*</span></label>
+            {{ form.edu1_school.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.edu1_school.errors else ""), "placeholder": "Kazakh National University"}) }}
+            {% if form.edu1_school.errors %}<div class="invalid-feedback">{{ form.edu1_school.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Degree <span class="required-star">*</span></label>
+            {{ form.edu1_degree.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.edu1_degree.errors else ""), "placeholder": "Bachelor of Science"}) }}
+            {% if form.edu1_degree.errors %}<div class="invalid-feedback">{{ form.edu1_degree.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Field of Study <span class="required-star">*</span></label>
+            {{ form.edu1_field.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.edu1_field.errors else ""), "placeholder": "Computer Science"}) }}
+            {% if form.edu1_field.errors %}<div class="invalid-feedback">{{ form.edu1_field.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Year <span class="required-star">*</span></label>
+            {{ form.edu1_grad_year.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.edu1_grad_year.errors else ""), "placeholder": "2023"}) }}
+            {% if form.edu1_grad_year.errors %}<div class="invalid-feedback">{{ form.edu1_grad_year.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">GPA (optional)</label>
+            {{ form.edu1_gpa.as_widget(attrs={"class": "form-control", "placeholder": "3.8/4.0"}) }}
+          </div>
+        </div>
+      </div>
+
+      <div id="edu2" class="border rounded-3 p-3 mb-3 {% if not form.edu2_school.value %}d-none{% endif %}">
+        <div class="fw-semibold text-muted mb-3 small text-uppercase"><i class="bi bi-2-circle-fill text-primary me-1"></i> Additional Education</div>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label">University / School</label>
+            {{ form.edu2_school.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Degree</label>
+            {{ form.edu2_degree.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Field of Study</label>
+            {{ form.edu2_field.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Year</label>
+            {{ form.edu2_grad_year.as_widget(attrs={"class": "form-control"}) }}
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="addEdu2" onclick="showSection('edu2',null,'addEdu2',null)">
+        <i class="bi bi-plus"></i> Add another degree
+      </button>
+    </div>
+  </div>
+
+  {# ── 4. Skills ─────────────────────────────────────────────────────────── #}
+  <div class="card section-card mb-3">
+    <div class="card-header bg-white border-0 pt-3 pb-0 px-4">
+      <div class="d-flex align-items-center gap-2">
+        <span class="section-icon bg-info bg-opacity-10 text-info"><i class="bi bi-lightning-fill"></i></span>
+        <h5 class="mb-0 fw-semibold">Skills</h5>
+      </div>
+    </div>
+    <div class="card-body px-4 pb-4">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Technical Skills <span class="required-star">*</span></label>
+          {{ form.technical_skills.as_widget(attrs={"class": "form-control" ~ (" is-invalid" if form.technical_skills.errors else ""), "placeholder": "Python, Django, REST API, PostgreSQL, JavaScript, HTML, CSS"}) }}
+          <div class="form-text">{{ form.technical_skills.help_text }}</div>
+          {% if form.technical_skills.errors %}<div class="invalid-feedback">{{ form.technical_skills.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Tools & Technologies</label>
+          {{ form.tools.as_widget(attrs={"class": "form-control", "placeholder": "Git, Docker, Linux, VS Code, Postman"}) }}
+          <div class="form-text">{{ form.tools.help_text }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Soft Skills</label>
+          {{ form.soft_skills.as_widget(attrs={"class": "form-control", "placeholder": "Problem-Solving, Teamwork, Agile, Communication"}) }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── 5. Projects & Certifications (optional) ───────────────────────────── #}
+  <div class="card section-card mb-4">
+    <div class="card-header bg-white border-0 pt-3 pb-0 px-4">
+      <div class="d-flex align-items-center gap-2">
+        <span class="section-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-folder-fill"></i></span>
+        <h5 class="mb-0 fw-semibold">Projects & Certifications <span class="text-muted fw-normal" style="font-size:.85rem">(optional)</span></h5>
+      </div>
+    </div>
+    <div class="card-body px-4 pb-4">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Project 1 Name</label>
+          {{ form.proj1_name.as_widget(attrs={"class": "form-control", "placeholder": "E-Commerce API"}) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">GitHub / Live URL</label>
+          {{ form.proj1_url.as_widget(attrs={"class": "form-control", "placeholder": "https://github.com/..."}) }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          {{ form.proj1_description.as_widget(attrs={"class": "form-control", "placeholder": "Built with Django REST Framework, PostgreSQL, JWT auth. Handles 1000+ products."}) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Project 2 Name</label>
+          {{ form.proj2_name.as_widget(attrs={"class": "form-control"}) }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">GitHub / Live URL</label>
+          {{ form.proj2_url.as_widget(attrs={"class": "form-control"}) }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          {{ form.proj2_description.as_widget(attrs={"class": "form-control"}) }}
+        </div>
+      </div>
+      <hr class="my-2" />
+      <div class="row g-3 mt-1">
+        <div class="col-12">
+          <label class="form-label">Certifications</label>
+          {{ form.certifications.as_widget(attrs={"class": "form-control", "placeholder": "AWS Certified Cloud Practitioner — 2024\nDjango for Beginners Certificate — Udemy — 2023"}) }}
+          <div class="form-text">{{ form.certifications.help_text }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── Submit ────────────────────────────────────────────────────────────── #}
+  <div class="text-center mb-5">
+    <button type="submit" class="btn btn-generate btn-primary text-white" id="submitBtn">
+      <i class="bi bi-file-earmark-check me-2"></i>Generate My ATS Resume
+    </button>
+    <p class="text-muted mt-2" style="font-size:.82rem">AI will optimize your content for maximum ATS score</p>
+  </div>
+
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function showSection(sectionId, nextSectionId, btnId, nextBtnId) {
+    document.getElementById(sectionId).classList.remove('d-none');
+    document.getElementById(btnId).classList.add('d-none');
+    if (nextBtnId) document.getElementById(nextBtnId).classList.remove('d-none');
+  }
+
+  // Show add-buttons on load if jobs 2/3 already have data (after form error re-render)
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!document.getElementById('exp2').classList.contains('d-none')) {
+      document.getElementById('addExp2').classList.add('d-none');
+      document.getElementById('addExp3').classList.remove('d-none');
+    }
+    if (!document.getElementById('exp3').classList.contains('d-none')) {
+      document.getElementById('addExp3').classList.add('d-none');
+    }
+    if (!document.getElementById('edu2').classList.contains('d-none')) {
+      document.getElementById('addEdu2').classList.add('d-none');
+    }
+
+    // Show loading state on submit
+    document.querySelector('form').addEventListener('submit', () => {
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating your resume...';
+    });
+  });
+</script>
+{% endblock %}
