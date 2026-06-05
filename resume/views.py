@@ -1,5 +1,13 @@
+from io import BytesIO
+
 from django.http import HttpResponse
 from django.shortcuts import render
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import inch
+from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer
 
 from .forms import ResumeForm
 
@@ -19,7 +27,7 @@ def index(request):
     return render(request, "resume/index.html", {"form": form})
 
 
-def download_cv(request):
+def download_txt(request):
     cv_text = request.session.get("cv_text", "")
     name = request.session.get("candidate_name", "resume").replace(" ", "_")
     response = HttpResponse(cv_text, content_type="text/plain; charset=utf-8")
@@ -27,9 +35,100 @@ def download_cv(request):
     return response
 
 
+def download_pdf(request):
+    cv_text = request.session.get("cv_text", "")
+    name = request.session.get("candidate_name", "resume")
+    pdf_bytes = _build_pdf(cv_text)
+    filename = name.replace(" ", "_") + "_ATS_Resume.pdf"
+    response = HttpResponse(pdf_bytes, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+# ── PDF builder ────────────────────────────────────────────────────────────────
+
+_SECTION_HEADERS = {
+    "PROFESSIONAL SUMMARY", "EXPERIENCE", "EDUCATION",
+    "SKILLS", "PROJECTS", "CERTIFICATIONS",
+}
+
+
+def _build_pdf(cv_text: str) -> bytes:
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        leftMargin=0.75 * inch,
+        rightMargin=0.75 * inch,
+        topMargin=0.75 * inch,
+        bottomMargin=0.75 * inch,
+    )
+
+    name_style = ParagraphStyle("Name",
+        fontName="Helvetica-Bold", fontSize=16,
+        alignment=TA_CENTER, spaceAfter=3)
+    contact_style = ParagraphStyle("Contact",
+        fontName="Helvetica", fontSize=10,
+        alignment=TA_CENTER, spaceAfter=3, textColor=colors.HexColor("#374151"))
+    header_style = ParagraphStyle("Header",
+        fontName="Helvetica-Bold", fontSize=11,
+        alignment=TA_LEFT, spaceBefore=10, spaceAfter=2,
+        textColor=colors.HexColor("#1d4ed8"))
+    job_style = ParagraphStyle("Job",
+        fontName="Helvetica-Bold", fontSize=10,
+        alignment=TA_LEFT, spaceAfter=2)
+    bullet_style = ParagraphStyle("Bullet",
+        fontName="Helvetica", fontSize=10,
+        alignment=TA_LEFT, spaceAfter=1, leftIndent=12, leading=14)
+    body_style = ParagraphStyle("Body",
+        fontName="Helvetica", fontSize=10,
+        alignment=TA_LEFT, spaceAfter=2, leading=14)
+
+    story = []
+    lines = cv_text.splitlines()
+    header_done = False
+
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+
+        # First 3 non-empty lines = name + contact info
+        if not header_done:
+            if not stripped:
+                continue
+            if i == 0 or (i <= 2 and story and not header_done):
+                style = name_style if i == 0 else contact_style
+                story.append(Paragraph(stripped, style))
+                if i >= 1:
+                    header_done = True
+                continue
+
+        if not stripped:
+            story.append(Spacer(1, 4))
+            continue
+
+        if stripped in _SECTION_HEADERS:
+            story.append(Paragraph(stripped, header_style))
+            story.append(HRFlowable(width="100%", thickness=0.5,
+                                    color=colors.HexColor("#93c5fd"), spaceAfter=4))
+            continue
+
+        if stripped.startswith("•"):
+            story.append(Paragraph(stripped, bullet_style))
+            continue
+
+        # Lines with | are job/edu headers — bold them
+        if "|" in stripped:
+            story.append(Paragraph(stripped, job_style))
+            continue
+
+        story.append(Paragraph(stripped, body_style))
+
+    doc.build(story)
+    return buffer.getvalue()
+
+
 # ── ATS rules applied in pure Python ──────────────────────────────────────────
 
-# Common past-tense action verbs ATS scanners love
 _ACTION_VERBS = {
     "built", "developed", "designed", "created", "implemented", "delivered",
     "managed", "led", "optimized", "reduced", "increased", "improved",
@@ -52,18 +151,14 @@ def _format_bullet(raw_line: str) -> str:
     if not line:
         return ""
     if not _starts_with_action_verb(line):
-        # prefix with a neutral action verb so every bullet is ATS-ready
         line = f"Developed {line[0].lower()}{line[1:]}"
     return f"• {line[0].upper()}{line[1:]}"
 
 
 def _format_bullets(raw: str) -> str:
-    result = []
-    for line in raw.splitlines():
-        formatted = _format_bullet(line)
-        if formatted:
-            result.append(formatted)
-    return "\n".join(result)
+    return "\n".join(
+        b for b in (_format_bullet(l) for l in raw.splitlines()) if b
+    )
 
 
 def _professional_summary(data: dict) -> str:
@@ -82,7 +177,6 @@ def _professional_summary(data: dict) -> str:
 def generate_cv(data: dict) -> str:
     out = []
 
-    # ── Header ────────────────────────────────────────────────────────────────
     out.append(data["full_name"].upper())
     contact_parts = [data["email"], data["phone"], data["location"]]
     out.append(" | ".join(p for p in contact_parts if p))
@@ -95,12 +189,10 @@ def generate_cv(data: dict) -> str:
         out.append(links)
     out.append("")
 
-    # ── Professional Summary ───────────────────────────────────────────────────
     out.append("PROFESSIONAL SUMMARY")
     out.append(_professional_summary(data))
     out.append("")
 
-    # ── Experience ─────────────────────────────────────────────────────────────
     out.append("EXPERIENCE")
     out.append("")
     for n in (1, 2, 3):
@@ -118,7 +210,6 @@ def generate_cv(data: dict) -> str:
             out.append(_format_bullets(bullets_raw))
         out.append("")
 
-    # ── Education ──────────────────────────────────────────────────────────────
     out.append("EDUCATION")
     out.append("")
     for n in (1, 2):
@@ -133,7 +224,6 @@ def generate_cv(data: dict) -> str:
         out.append(f"{degree} in {field} | {school} | {year}{gpa_str}")
     out.append("")
 
-    # ── Skills ─────────────────────────────────────────────────────────────────
     out.append("SKILLS")
     if data.get("technical_skills", "").strip():
         out.append(f"Technical: {data['technical_skills'].strip()}")
@@ -143,7 +233,6 @@ def generate_cv(data: dict) -> str:
         out.append(f"Soft Skills: {data['soft_skills'].strip()}")
     out.append("")
 
-    # ── Projects ───────────────────────────────────────────────────────────────
     has_projects = False
     for n in (1, 2):
         name = data.get(f"proj{n}_name", "").strip()
@@ -155,12 +244,10 @@ def generate_cv(data: dict) -> str:
             out.append("")
             has_projects = True
         url = data.get(f"proj{n}_url", "").strip()
-        header = f"{name} | {url}" if url else name
-        out.append(header)
+        out.append(f"{name} | {url}" if url else name)
         out.append(_format_bullets(desc) if "\n" in desc else f"• {desc}")
         out.append("")
 
-    # ── Certifications ─────────────────────────────────────────────────────────
     certs = data.get("certifications", "").strip()
     if certs:
         out.append("CERTIFICATIONS")

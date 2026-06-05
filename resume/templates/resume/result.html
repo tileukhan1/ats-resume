@@ -40,8 +40,11 @@
       <button class="btn btn-sm btn-outline-secondary" onclick="copyCV()" id="copyBtn">
         <i class="bi bi-clipboard me-1"></i>Copy
       </button>
-      <a href="{% url 'download_cv' %}" class="btn btn-sm btn-outline-primary">
-        <i class="bi bi-download me-1"></i>Download .txt
+      <a href="{% url 'download_pdf' %}" class="btn btn-sm btn-primary">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+      </a>
+      <a href="{% url 'download_txt' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-file-text me-1"></i>Download .txt
       </a>
     </div>
   </div>
@@ -55,8 +58,8 @@
   <div class="card-body px-4 py-3">
     <div class="fw-semibold text-primary mb-2"><i class="bi bi-lightbulb-fill me-2"></i>Next Steps to Get Hired</div>
     <ol class="mb-0" style="font-size:.88rem;color:#374151;padding-left:1.2rem">
-      <li class="mb-1">Download as <strong>.txt</strong> — paste into job applications directly (ATS reads plain text best)</li>
-      <li class="mb-1">Copy into Google Docs or Word for a polished PDF version (keep formatting simple)</li>
+      <li class="mb-1">Download as <strong>PDF</strong> — works with all modern ATS (Workday, Greenhouse, Lever) since it's clean single-column text</li>
+      <li class="mb-1">Download <strong>.txt</strong> if a job application says "paste your resume" or "plain text only"</li>
       <li class="mb-1">Customize the <strong>Professional Summary</strong> slightly for each job you apply to</li>
       <li class="mb-1">Add specific keywords from each job description into your Skills section</li>
       <li>Test your resume at <strong>jobscan.co</strong> to verify the ATS score</li>
@@ -69,8 +72,11 @@
   <a href="{% url 'index' %}" class="btn btn-outline-secondary me-2">
     <i class="bi bi-arrow-left me-1"></i>Edit & Regenerate
   </a>
-  <a href="{% url 'download_cv' %}" class="btn btn-generate btn-primary text-white">
-    <i class="bi bi-download me-1"></i>Download Resume
+  <a href="{% url 'download_pdf' %}" class="btn btn-generate btn-primary text-white me-2">
+    <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+  </a>
+  <a href="{% url 'download_txt' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-file-text me-1"></i>Download .txt
   </a>
 </div>
 
