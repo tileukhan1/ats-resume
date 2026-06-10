@@ -49,7 +49,23 @@
     </div>
   </div>
   <div class="card-body px-4 pb-4">
-    <div class="cv-box" id="cvBox">{{ cv_text }}</div>
+    {# Structured header — name, contact, clickable links #}
+    <div class="text-center mb-3" style="font-family:'Courier New',Courier,monospace">
+      <div style="font-size:1.1rem;font-weight:700;letter-spacing:.06em">{{ candidate_name }}</div>
+      <div style="font-size:.85rem;color:#374151;margin-top:.4rem">{{ contact_line }}</div>
+      {% if links %}
+      <div style="font-size:.85rem;margin-top:.3rem">
+        {% for link in links %}
+          <a href="{{ link.url }}" target="_blank" rel="noopener"
+             style="color:#1d4ed8;text-decoration:none;font-weight:500">{{ link.label }}</a>{% if not forloop.last %}<span style="color:#374151"> | </span>{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <hr style="border-color:#e2e8f0;margin:.75rem 0 1rem">
+    <div class="cv-box" id="cvBox">{{ cv_body }}</div>
+    {# hidden full text for copy/download #}
+    <textarea id="fullCvText" class="d-none">{{ cv_text }}</textarea>
   </div>
 </div>
 
@@ -85,7 +101,7 @@
 {% block scripts %}
 <script>
   function copyCV() {
-    const text = document.getElementById('cvBox').innerText;
+    const text = document.getElementById('fullCvText').value;
     navigator.clipboard.writeText(text).then(() => {
       const btn = document.getElementById('copyBtn');
       btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Copied!';

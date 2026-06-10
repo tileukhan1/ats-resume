@@ -18,9 +18,38 @@ def index(request):
         if form.is_valid():
             data = form.cleaned_data
             cv_text = generate_cv(data)
+
+            links = []
+            if data.get("linkedin_url", "").strip():
+                links.append({"label": "LinkedIn", "url": data["linkedin_url"].strip()})
+            if data.get("github_url", "").strip():
+                links.append({"label": "GitHub", "url": data["github_url"].strip()})
+            if data.get("portfolio_url", "").strip():
+                links.append({"label": "Portfolio", "url": data["portfolio_url"].strip()})
+
             request.session["cv_text"] = cv_text
             request.session["candidate_name"] = data["full_name"]
-            return render(request, "resume/result.html", {"cv_text": cv_text})
+            request.session["cv_links"] = links
+
+            # Split header (name + contact + links) from body for structured display
+            raw_lines = cv_text.splitlines()
+            body_start = 0
+            for idx, line in enumerate(raw_lines):
+                if not line.strip():
+                    body_start = idx + 1
+                    break
+            cv_body = "\n".join(raw_lines[body_start:])
+
+            contact_parts = [data["email"], data["phone"], data["location"]]
+            contact_line = " | ".join(p for p in contact_parts if p)
+
+            return render(request, "resume/result.html", {
+                "cv_text": cv_text,
+                "cv_body": cv_body,
+                "candidate_name": data["full_name"].upper(),
+                "contact_line": contact_line,
+                "links": links,
+            })
     else:
         form = ResumeForm()
 
@@ -38,7 +67,8 @@ def download_txt(request):
 def download_pdf(request):
     cv_text = request.session.get("cv_text", "")
     name = request.session.get("candidate_name", "resume")
-    pdf_bytes = _build_pdf(cv_text)
+    links = request.session.get("cv_links", [])
+    pdf_bytes = _build_pdf(cv_text, links)
     filename = name.replace(" ", "_") + "_ATS_Resume.pdf"
     response = HttpResponse(pdf_bytes, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
@@ -53,7 +83,7 @@ _SECTION_HEADERS = {
 }
 
 
-def _build_pdf(cv_text: str) -> bytes:
+def _build_pdf(cv_text: str, links=None) -> bytes:
     buffer = BytesIO()
     doc = SimpleDocTemplate(
         buffer,
@@ -103,7 +133,10 @@ def _build_pdf(cv_text: str) -> bytes:
         story.append(Paragraph(header_block[0], name_style))
     if len(header_block) > 1:
         story.append(Paragraph(header_block[1], contact_style))
-    if len(header_block) > 2:
+    if links:
+        parts = [f'<a href="{l["url"]}" color="#1d4ed8">{l["label"]}</a>' for l in links]
+        story.append(Paragraph(" | ".join(parts), links_style))
+    elif len(header_block) > 2:
         story.append(Paragraph(header_block[2], links_style))
 
     for line in lines[body_start:]:
@@ -197,7 +230,8 @@ def generate_cv(data: dict) -> str:
     out.append("")
 
     out.append("PROFESSIONAL SUMMARY")
-    out.append(_professional_summary(data))
+    custom_summary = data.get("professional_summary", "").strip()
+    out.append(custom_summary if custom_summary else _professional_summary(data))
     out.append("")
 
     out.append("EXPERIENCE")
