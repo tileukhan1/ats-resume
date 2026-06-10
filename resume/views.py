@@ -66,10 +66,13 @@ def _build_pdf(cv_text: str) -> bytes:
 
     name_style = ParagraphStyle("Name",
         fontName="Helvetica-Bold", fontSize=16,
-        alignment=TA_CENTER, spaceAfter=3)
+        alignment=TA_CENTER, spaceAfter=6)
     contact_style = ParagraphStyle("Contact",
         fontName="Helvetica", fontSize=10,
-        alignment=TA_CENTER, spaceAfter=3, textColor=colors.HexColor("#374151"))
+        alignment=TA_CENTER, spaceAfter=4, textColor=colors.HexColor("#374151"))
+    links_style = ParagraphStyle("Links",
+        fontName="Helvetica", fontSize=10,
+        alignment=TA_CENTER, spaceAfter=8, textColor=colors.HexColor("#374151"))
     header_style = ParagraphStyle("Header",
         fontName="Helvetica-Bold", fontSize=11,
         alignment=TA_LEFT, spaceBefore=10, spaceAfter=2,
@@ -84,23 +87,27 @@ def _build_pdf(cv_text: str) -> bytes:
         fontName="Helvetica", fontSize=10,
         alignment=TA_LEFT, spaceAfter=2, leading=14)
 
-    story = []
     lines = cv_text.splitlines()
-    header_done = False
 
-    for i, line in enumerate(lines):
+    # Collect header block (all non-empty lines before the first blank line)
+    header_block = []
+    body_start = 0
+    for idx, line in enumerate(lines):
+        if not line.strip():
+            body_start = idx + 1
+            break
+        header_block.append(line.strip())
+
+    story = []
+    if header_block:
+        story.append(Paragraph(header_block[0], name_style))
+    if len(header_block) > 1:
+        story.append(Paragraph(header_block[1], contact_style))
+    if len(header_block) > 2:
+        story.append(Paragraph(header_block[2], links_style))
+
+    for line in lines[body_start:]:
         stripped = line.strip()
-
-        # First 3 non-empty lines = name + contact info
-        if not header_done:
-            if not stripped:
-                continue
-            if i == 0 or (i <= 2 and story and not header_done):
-                style = name_style if i == 0 else contact_style
-                story.append(Paragraph(stripped, style))
-                if i >= 1:
-                    header_done = True
-                continue
 
         if not stripped:
             story.append(Spacer(1, 4))
